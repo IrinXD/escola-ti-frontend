@@ -12,10 +12,12 @@ import {
   View,
 } from "react-native";
 import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+import { Feather } from '@expo/vector-icons';
 import api from "../services/api";
 
 export default function Perfil({ pet, aoVoltar, aoSalvar, aoExcluir }) {
   const [editando, setEditando] = useState(false);
+  const [confirmarExclusao, setConfirmarExclusao] = useState(false);
 
   const [nome, setNome] = useState(pet ? pet.nome : "");
   const [raca, setRaca] = useState(pet ? pet.raca : "");
@@ -111,23 +113,7 @@ export default function Perfil({ pet, aoVoltar, aoSalvar, aoExcluir }) {
   };
 
   const handleExcluir = () => {
-    if (Platform.OS === "web") {
-      const confirmado = window.confirm(
-        `Tem certeza que deseja excluir o pet ${pet.nome}?`
-      );
-      if (confirmado) {
-        aoExcluir();
-      }
-    } else {
-      Alert.alert(
-        "Excluir Pet",
-        `Tem certeza que deseja remover o pet ${pet.nome} permanentemente?`,
-        [
-          { text: "Cancelar", style: "cancel" },
-          { text: "Excluir", style: "destructive", onPress: aoExcluir },
-        ]
-      );
-    }
+    setConfirmarExclusao(true);
   };
 
   const getFotoSource = () => {
@@ -144,281 +130,391 @@ export default function Perfil({ pet, aoVoltar, aoSalvar, aoExcluir }) {
   return (
     <SafeAreaProvider>
       <View style={styles.pagina}>
-        <SafeAreaView style={styles.safeArea}>
-          <View style={styles.header}>
-            <Image
-              source={require("../assets/images/icon-pequeno.png")}
-              style={styles.iconPequeno}
-            />
-            <Text style={styles.titulo}>Perfil</Text>
+        <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{flexGrow: 1}} keyboardShouldPersistTaps="handled">
+          <View style={styles.fotoContainer}>
+            <Image source={getFotoSource()} style={styles.fotoGrande} resizeMode="cover" />
+            <View style={styles.overlayEscuro} />
+            <View style={styles.headerBotoes}>
+               {!editando && (
+                 <TouchableOpacity style={styles.btnVoltarFlutuante} onPress={aoVoltar}>
+                   <Text style={styles.txtBranco}>VOLTAR</Text>
+                 </TouchableOpacity>
+               )}
+            </View>
+            <TouchableOpacity
+              style={styles.btnTrocarFotoFlutuante}
+              onPress={handleSelecionarFoto}
+              activeOpacity={editando ? 0.7 : 1}
+              disabled={!editando}
+            >
+              {editando ? (
+                <View style={styles.chipEdicao}>
+                   <Text style={styles.txtBtnTrocarFoto}>+ ALTERAR FOTO</Text>
+                </View>
+              ) : null}
+            </TouchableOpacity>
           </View>
 
-          <ScrollView showsVerticalScrollIndicator={false}>
-            <View style={styles.fotoContainer}>
-              <TouchableOpacity
-                onPress={handleSelecionarFoto}
-                activeOpacity={editando ? 0.7 : 1}
-              >
-                <Image source={getFotoSource()} style={styles.fotoGrande} />
-                {editando && (
-                  <Image
-                    source={require("../assets/images/EDITAR.png")}
-                    style={[styles.fotoGrande, styles.overlayEditar]}
-                  />
-                )}
-              </TouchableOpacity>
-              {!editando && (
-                <TouchableOpacity
-                  onPress={() => setEditando(true)}
-                  style={styles.btnEditar}
-                >
-                  <Text style={styles.txtEditar}>Editar</Text>
-                </TouchableOpacity>
+          <View style={[styles.cardDetalhes, styles.sombraCard]}>
+            <View style={styles.headerCardPerfil}>
+              <Text style={styles.tituloPerfil}>{editando ? "Editar Perfil" : "Sobre o Pet"}</Text>
+              {!confirmarExclusao && (
+                <View style={styles.botoesAcaoPerfil}>
+                  <TouchableOpacity onPress={() => setConfirmarExclusao(true)} style={styles.btnAcaoIcone}>
+                    <Feather name="trash-2" size={20} color="#FF3B30" />
+                  </TouchableOpacity>
+                  {!editando && (
+                    <TouchableOpacity onPress={() => setEditando(true)} style={styles.btnEditarPerfil}>
+                      <Text style={styles.txtEditar}>EDITAR</Text>
+                    </TouchableOpacity>
+                  )}
+                </View>
               )}
             </View>
 
-            <View style={styles.infoArea}>
-              <View style={styles.linhaInfo}>
-                <Text style={styles.label}>Nome: </Text>
-                {editando ? (
-                  <TextInput
-                    style={styles.input}
-                    value={nome}
-                    onChangeText={setNome}
-                    placeholder="Ex: Snuppy"
-                    placeholderTextColor="#999"
-                  />
-                ) : (
-                  <Text style={styles.valor}>{nome}</Text>
-                )}
-              </View>
-
-              <View style={styles.linhaInfo}>
-                <Text style={styles.label}>Raça: </Text>
-                {editando ? (
-                  <TextInput
-                    style={styles.input}
-                    value={raca}
-                    onChangeText={setRaca}
-                    placeholder="Ex: Pinscher"
-                    placeholderTextColor="#999"
-                  />
-                ) : (
-                  <Text style={styles.valor}>{raca}</Text>
-                )}
-              </View>
-
-              <View style={styles.linhaInfo}>
-                <Text style={styles.label}>Tutor: </Text>
-                {editando ? (
-                  <TextInput
-                    style={styles.input}
-                    value={tutor}
-                    onChangeText={setTutor}
-                    placeholder="Nome do tutor principal"
-                    placeholderTextColor="#999"
-                  />
-                ) : (
-                  <Text style={styles.valor}>{tutor}</Text>
-                )}
-              </View>
-
-              <View style={styles.linhaInfo}>
-                <Text style={styles.label}>Cotutores: </Text>
-                {editando ? (
-                  <TextInput
-                    style={styles.input}
-                    value={cotutores}
-                    onChangeText={setCotutores}
-                    placeholder="Nomes separados por vírgula"
-                    placeholderTextColor="#999"
-                  />
-                ) : (
-                  <Text style={styles.valor}>{cotutores}</Text>
-                )}
-              </View>
-            </View>
-
-            {!editando && passeios.length > 0 && (
-              <View style={styles.areaPasseios}>
-                <Text style={styles.tituloPasseios}>ÚLTIMOS PASSEIOS:</Text>
-                {passeios.map((p) => (
-                  <View key={p.id} style={styles.itemPasseio}>
-                    <Text style={styles.txtPasseio}>
-                      {p.data} - {p.autor} ({p.km}km)
-                    </Text>
-                  </View>
-                ))}
-              </View>
-            )}
-          </ScrollView>
-
-          <View style={styles.rodape}>
-            {!editando ? (
-              <TouchableOpacity
-                style={[styles.btnAcaoGeral, styles.sombra]}
-                onPress={aoVoltar}
-              >
-                <Text style={styles.txtBtn}>VOLTAR</Text>
-              </TouchableOpacity>
-            ) : (
-              <View style={styles.areaBotoesEdicao}>
-                <View style={styles.rowBotoes}>
-                  <TouchableOpacity
-                    style={[
-                      styles.btnAcaoMetade,
-                      styles.sombra,
-                      { backgroundColor: "#2C2C2C" },
-                    ]}
-                    onPress={() => {
-                      aoSalvar({
-                        nome,
-                        raca,
-                        tutor,
-                        cotutores,
-                        foto,
-                      });
-                      setEditando(false);
-                    }}
-                  >
-                    <Text style={styles.txtBtn}>SALVAR</Text>
+            {confirmarExclusao ? (
+              <View style={styles.caixaConfirmacao}>
+                <Text style={styles.txtConfirmacao}>Tem certeza que deseja excluir {pet.nome} permanentemente?</Text>
+                <View style={styles.rowBotoesConfirmacao}>
+                  <TouchableOpacity style={styles.btnConfirmarExcluir} onPress={aoExcluir}>
+                    <Text style={styles.txtBrancoExcluir}>SIM, EXCLUIR</Text>
                   </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[
-                      styles.btnAcaoMetade,
-                      styles.sombra,
-                      { backgroundColor: "#D32F2F" },
-                    ]}
-                    onPress={() => {
-                      setEditando(false);
-                      setNome(pet ? pet.nome : "");
-                      setRaca(pet ? pet.raca : "");
-                      setTutor(pet ? pet.criadorId : "");
-                      setCotutores(
-                        pet && pet.coTutoresIds
-                          ? pet.coTutoresIds.join(", ")
-                          : ""
-                      );
-                      setFoto(pet ? pet.fotoUrl : null);
-                    }}
-                  >
-                    <Text style={styles.txtBtn}>CANCELAR</Text>
+                  <TouchableOpacity style={styles.btnCancelarExcluir} onPress={() => setConfirmarExclusao(false)}>
+                    <Text style={styles.txtCinzaExcluir}>CANCELAR</Text>
                   </TouchableOpacity>
                 </View>
-                <TouchableOpacity
-                  style={styles.btnExcluir}
-                  onPress={handleExcluir}
-                >
-                  <Text style={styles.txtExcluir}>EXCLUIR PET</Text>
-                </TouchableOpacity>
+              </View>
+            ) : (
+              <View style={styles.infoArea}>
+                <View style={styles.linhaInfo}>
+                  <Text style={styles.label}>Nome</Text>
+                  {editando ? (
+                    <View style={styles.inputWrapper}>
+                      <TextInput
+                        style={styles.inputSoft}
+                        value={nome}
+                        onChangeText={setNome}
+                        placeholder="Ex: Snuppy"
+                        placeholderTextColor="#999"
+                      />
+                      <Feather name="edit-2" size={18} color="#999" style={styles.iconInput} />
+                    </View>
+                  ) : (
+                    <Text style={styles.valor}>{nome}</Text>
+                  )}
+                </View>
+
+                <View style={styles.linhaInfo}>
+                  <Text style={styles.label}>Raça</Text>
+                  {editando ? (
+                    <View style={styles.inputWrapper}>
+                      <TextInput
+                        style={styles.inputSoft}
+                        value={raca}
+                        onChangeText={setRaca}
+                        placeholder="Ex: Pinscher"
+                        placeholderTextColor="#999"
+                      />
+                      <Feather name="edit-2" size={18} color="#999" style={styles.iconInput} />
+                    </View>
+                  ) : (
+                    <View style={styles.chipPastel}>
+                      <Text style={styles.txtChipPastel}>{raca}</Text>
+                    </View>
+                  )}
+                </View>
+
+                <View style={styles.linhaInfo}>
+                  <Text style={styles.label}>Tutor</Text>
+                  <View style={styles.chipPastel}>
+                    <Text style={styles.txtChipPastel}>{tutor}</Text>
+                  </View>
+                </View>
+
+                <View style={styles.linhaInfo}>
+                  <Text style={styles.label}>Cotutores</Text>
+                  {editando ? (
+                    <View style={styles.inputWrapper}>
+                      <TextInput
+                        style={styles.inputSoft}
+                        value={cotutores}
+                        onChangeText={setCotutores}
+                        placeholder="Nomes separados por vírgula"
+                        placeholderTextColor="#999"
+                      />
+                      <Feather name="edit-2" size={18} color="#999" style={styles.iconInput} />
+                    </View>
+                  ) : (
+                    <View style={styles.rowPills}>
+                      {cotutores ? cotutores.split(",").map((c, i) => (
+                        <View key={i} style={styles.outlinePill}>
+                          <Text style={styles.txtOutlinePill}>{c.trim()}</Text>
+                        </View>
+                      )) : null}
+                    </View>
+                  )}
+                </View>
+
+                {!editando && passeios.length > 0 && (
+                  <View style={styles.areaPasseios}>
+                    <Text style={styles.label}>Últimos Passeios</Text>
+                    {passeios.map((p) => (
+                      <View key={p.id} style={styles.itemPasseio}>
+                        <Text style={styles.txtPasseio}>
+                          {p.data} - {p.autor} ({p.km}km)
+                        </Text>
+                      </View>
+                    ))}
+                  </View>
+                )}
+
+                {editando && (
+                  <View style={styles.rodapePerfil}>
+                    <View style={styles.rowBotoes}>
+                      <TouchableOpacity
+                        style={[styles.btnAcaoGeral, styles.sombraCard, { width: "48%" }]}
+                        onPress={() => {
+                          aoSalvar({ nome, raca, tutor, cotutores, foto });
+                          setEditando(false);
+                        }}
+                      >
+                        <Text style={styles.txtBtnGeral}>SALVAR</Text>
+                      </TouchableOpacity>
+                      <TouchableOpacity
+                        style={[styles.btnAcaoGeralSecundario, { width: "48%" }]}
+                        onPress={() => {
+                          setEditando(false);
+                          setNome(pet ? pet.nome : "");
+                          setRaca(pet ? pet.raca : "");
+                          setTutor(pet ? pet.criadorId : "");
+                          setCotutores(pet && pet.coTutoresIds ? pet.coTutoresIds.join(", ") : "");
+                          setFoto(pet ? pet.fotoUrl : null);
+                        }}
+                      >
+                        <Text style={styles.txtBtnSecundario}>CANCELAR</Text>
+                      </TouchableOpacity>
+                    </View>
+                  </View>
+                )}
               </View>
             )}
           </View>
-        </SafeAreaView>
+        </ScrollView>
       </View>
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  pagina: { flex: 1, backgroundColor: "#CD8D00" },
-  safeArea: { flex: 1, paddingHorizontal: 20 },
-  header: {
-    marginTop: "8%",
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 10,
-  },
-  iconPequeno: { width: 40, height: 40, borderRadius: 20, marginRight: 10 },
-  titulo: {
-    fontSize: 24,
-    fontWeight: "bold",
-    textTransform: "uppercase",
-    color: "#1A1A1A",
-    fontFamily:
-      Platform.OS === "ios" ? "Arial Rounded MT Bold" : "sans-serif-medium",
-  },
+  pagina: { flex: 1, backgroundColor: "#F7F8FA" },
+  
   fotoContainer: {
-    alignSelf: "flex-end",
-    alignItems: "center",
-    marginTop: 10,
-    marginBottom: 20,
+    width: "100%",
+    height: 350,
+    position: "relative",
   },
   fotoGrande: {
-    width: 220,
-    height: 220,
-    borderRadius: 110,
-    backgroundColor: "#fff",
+    width: "100%",
+    height: "100%",
   },
-  overlayEditar: { position: "absolute", opacity: 0.7 },
-  btnEditar: { marginTop: 5 },
-  txtEditar: {
-    color: "#004080",
-    fontSize: 16,
-    textDecorationLine: "underline",
-    fontWeight: "bold",
+  overlayEscuro: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: "rgba(0,0,0,0.1)",
   },
-  infoArea: { width: "100%", marginTop: 5 },
-  linhaInfo: { flexDirection: "row", alignItems: "center", marginBottom: 15 },
-  rowInlineItem: { flexDirection: "row", alignItems: "center" },
-  label: { fontWeight: "bold", fontSize: 18, color: "#1A1A1A" },
-  valor: { fontSize: 18, color: "#333" },
-  input: {
-    borderBottomWidth: 1,
-    borderColor: "#2C2C2C",
-    fontSize: 18,
+  headerBotoes: {
+    position: "absolute",
+    top: 50,
+    left: 20,
+    zIndex: 10,
+  },
+  btnVoltarFlutuante: {
+    backgroundColor: "rgba(0,0,0,0.5)",
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 20,
+  },
+  txtBranco: { color: "#FFF", fontWeight: "bold", fontSize: 12 },
+  
+  btnTrocarFotoFlutuante: {
+    position: "absolute",
+    bottom: 60,
+    alignSelf: "center",
+    zIndex: 20,
+  },
+  chipEdicao: {
+    backgroundColor: "rgba(255,255,255,0.9)",
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#CCC",
+  },
+  txtBtnTrocarFoto: { color: "#1A1A1A", fontWeight: "bold" },
+  
+  cardDetalhes: {
     flex: 1,
-    marginLeft: 5,
-    fontStyle: "italic",
-    color: "#2C2C2C",
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    marginTop: -40,
+    padding: 25,
+    paddingBottom: 40,
   },
+  sombraCard: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 5,
+  },
+  headerCardPerfil: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 20,
+  },
+  tituloPerfil: {
+    fontSize: 28,
+    fontWeight: "bold",
+    color: "#1A1A1A",
+    fontFamily: Platform.OS === "ios" ? "Arial Rounded MT Bold" : "sans-serif-medium",
+  },
+  botoesAcaoPerfil: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
+  btnAcaoIcone: {
+    marginRight: 15,
+    padding: 5,
+  },
+  btnEditarPerfil: {
+    padding: 5,
+  },
+  txtEditar: {
+    color: "#FFB300",
+    fontSize: 14,
+    fontWeight: "bold",
+    textTransform: "uppercase",
+  },
+  
+  infoArea: { width: "100%" },
+  linhaInfo: { marginBottom: 20 },
+  label: {
+    fontSize: 13,
+    color: "#666666",
+    fontWeight: "bold",
+    marginBottom: 8,
+    textTransform: "uppercase",
+  },
+  valor: { fontSize: 18, color: "#1A1A1A", fontWeight: "bold" },
+  
+  inputWrapper: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#F7F8FA",
+    borderRadius: 12,
+    paddingHorizontal: 15,
+  },
+  inputSoft: {
+    flex: 1,
+    paddingVertical: 15,
+    fontSize: 16,
+    color: "#1A1A1A",
+  },
+  iconInput: {
+    marginLeft: 10,
+  },
+  
+  chipPastel: {
+    backgroundColor: "#FFF9E6",
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 15,
+    alignSelf: "flex-start",
+  },
+  txtChipPastel: { color: "#FFB300", fontWeight: "bold", fontSize: 14 },
+  
+  rowPills: { flexDirection: "row", flexWrap: "wrap" },
+  outlinePill: {
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: "#FFB300",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  txtOutlinePill: { color: "#FFB300", fontWeight: "bold", fontSize: 13 },
+
   areaPasseios: {
     marginTop: 10,
-    backgroundColor: "rgba(255,255,255,0.4)",
-    padding: 15,
-    borderRadius: 15,
-  },
-  tituloPasseios: {
-    fontWeight: "bold",
-    fontSize: 18,
-    marginBottom: 10,
-    fontFamily:
-      Platform.OS === "ios" ? "Arial Rounded MT Bold" : "sans-serif-medium",
+    backgroundColor: "#F7F8FA",
+    padding: 20,
+    borderRadius: 20,
   },
   itemPasseio: {
-    paddingVertical: 8,
-    borderBottomWidth: 0.5,
-    borderColor: "#555",
+    paddingVertical: 10,
+    borderBottomWidth: 1,
+    borderColor: "#EAEAEA",
   },
   txtPasseio: { fontSize: 16, color: "#1A1A1A" },
-  rodape: { paddingVertical: 20 },
-  sombra: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 6,
-  },
-  btnAcaoGeral: {
-    backgroundColor: "#2C2C2C",
-    padding: 18,
-    borderRadius: 30,
-    alignItems: "center",
-  },
-  areaBotoesEdicao: { width: "100%" },
+
+  rodapePerfil: { marginTop: 30 },
   rowBotoes: { flexDirection: "row", justifyContent: "space-between" },
-  btnAcaoMetade: {
-    width: "48%",
-    padding: 18,
-    borderRadius: 30,
+  btnAcaoGeral: {
+    backgroundColor: "#1A1A1A",
+    paddingVertical: 18,
+    borderRadius: 100,
     alignItems: "center",
   },
-  btnExcluir: { marginTop: 15, alignItems: "center", paddingVertical: 10 },
-  txtExcluir: {
-    color: "#8A0000",
-    fontWeight: "bold",
-    fontSize: 16,
-    textDecorationLine: "underline",
+  btnAcaoGeralSecundario: {
+    backgroundColor: "#EAEAEA",
+    paddingVertical: 18,
+    borderRadius: 100,
+    alignItems: "center",
   },
-  txtBtn: { color: "#fff", fontWeight: "bold", fontSize: 16 },
+  txtBtnGeral: { color: "#FFFFFF", fontSize: 16, fontWeight: "bold" },
+  txtBtnSecundario: { color: "#1A1A1A", fontSize: 16, fontWeight: "bold" },
+  
+  caixaConfirmacao: {
+    backgroundColor: "#FFF0F0",
+    borderRadius: 15,
+    padding: 20,
+    marginBottom: 20,
+    borderWidth: 1,
+    borderColor: "#FFD6D6",
+  },
+  txtConfirmacao: {
+    color: "#D32F2F",
+    fontSize: 16,
+    fontWeight: "bold",
+    textAlign: "center",
+    marginBottom: 15,
+  },
+  rowBotoesConfirmacao: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  btnConfirmarExcluir: {
+    backgroundColor: "#D32F2F",
+    paddingVertical: 12,
+    borderRadius: 10,
+    width: "48%",
+    alignItems: "center",
+  },
+  txtBrancoExcluir: { color: "#FFF", fontWeight: "bold" },
+  btnCancelarExcluir: {
+    backgroundColor: "#FFF",
+    paddingVertical: 12,
+    borderRadius: 10,
+    width: "48%",
+    alignItems: "center",
+    borderWidth: 1,
+    borderColor: "#CCC",
+  },
+  txtCinzaExcluir: { color: "#666", fontWeight: "bold" },
+
+  btnExcluir: { marginTop: 25, alignItems: "center" },
+  txtExcluir: { color: "#FF3B30", fontWeight: "bold", fontSize: 14, textDecorationLine: "underline" },
 });

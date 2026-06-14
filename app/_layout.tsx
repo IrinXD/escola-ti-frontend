@@ -276,52 +276,56 @@ export default function App() {
       <SafeAreaProvider>
         <View style={styles.pagina}>
           <SafeAreaView style={styles.safeArea}>
-            <View style={styles.header}>
-              <Text style={styles.titulo}>CADASTRAR NOVO PET</Text>
+            <View style={styles.headerGeralCadastro}>
+              <Text style={styles.tituloApp}>NOVO PET</Text>
             </View>
 
-            <ScrollView showsVerticalScrollIndicator={false}>
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.scrollCadastro}>
               <View style={styles.fotoContainerCadastro}>
                 <TouchableOpacity
                   onPress={handleEscolherFotoCadastro}
-                  style={styles.btnAddFoto}
+                  style={styles.btnAddFotoElegante}
                 >
-                  <Image
-                    source={getFotoSource(cadFoto)}
-                    style={[
-                      styles.fotoPetGrande,
-                      styles.sombra,
-                      { borderColor: "#2C2C2C" },
-                    ]}
-                  />
-                  <Text style={styles.txtAddFoto}>+ ADICIONAR FOTO</Text>
+                  {cadFoto ? (
+                    <Image
+                      source={getFotoSource(cadFoto)}
+                      style={styles.fotoPetCadastro}
+                    />
+                  ) : (
+                    <View style={styles.placeholderFoto}>
+                      <Text style={styles.iconCamera}>📷</Text>
+                    </View>
+                  )}
+                  <View style={styles.chipAdicionarFoto}>
+                    <Text style={styles.txtAddFotoElegante}>+ ADICIONAR FOTO</Text>
+                  </View>
                 </TouchableOpacity>
               </View>
 
               <View style={styles.formArea}>
                 <TextInput
-                  style={[styles.inputCadastro, styles.sombra]}
+                  style={[styles.inputCadastroSoft, styles.sombraSoft]}
                   placeholder="Nome"
                   placeholderTextColor="#999"
                   value={cadNome}
                   onChangeText={setCadNome}
                 />
                 <TextInput
-                  style={[styles.inputCadastro, styles.sombra]}
+                  style={[styles.inputCadastroSoft, styles.sombraSoft]}
                   placeholder="Raça"
                   placeholderTextColor="#999"
                   value={cadRaca}
                   onChangeText={setCadRaca}
                 />
                 <TextInput
-                  style={[styles.inputCadastro, styles.sombra]}
+                  style={[styles.inputCadastroSoft, styles.sombraSoft]}
                   placeholder="Tutor (nome do responsável)"
                   placeholderTextColor="#999"
                   value={cadTutor}
                   onChangeText={setCadTutor}
                 />
                 <TextInput
-                  style={[styles.inputCadastro, styles.sombra]}
+                  style={[styles.inputCadastroSoft, styles.sombraSoft]}
                   placeholder="Cotutores (separados por vírgula)"
                   placeholderTextColor="#999"
                   value={cadCotutores}
@@ -330,21 +334,19 @@ export default function App() {
               </View>
             </ScrollView>
 
-            <View style={styles.rodape}>
+            <View style={styles.rodapeCadastro}>
               <TouchableOpacity
-                style={[styles.btnAcaoGeral, styles.sombra]}
+                style={[styles.btnAcaoGeral, styles.sombraCard]}
                 onPress={salvarCadastro}
               >
-                <Text style={styles.txtBtnIniciar}>
-                  SALVAR E IR PARA PASSEIO
-                </Text>
+                <Text style={styles.txtBtnIniciar}>SALVAR E IR PARA PASSEIO</Text>
               </TouchableOpacity>
               {pets.length > 0 && (
                 <TouchableOpacity
-                  style={styles.btnCancelarCadastro}
+                  style={styles.btnAcaoGeralSecundario}
                   onPress={() => setTelaAtual("passeio")}
                 >
-                  <Text style={styles.txtCancelar}>CANCELAR</Text>
+                  <Text style={styles.txtBtnSecundario}>CANCELAR</Text>
                 </TouchableOpacity>
               )}
             </View>
@@ -357,229 +359,296 @@ export default function App() {
   return (
     <SafeAreaProvider>
       <View style={styles.pagina}>
-        <SafeAreaView style={styles.safeArea}>
-          <View style={styles.header}>
-            <Image
-              source={require("../assets/images/icon-pequeno.png")}
-              style={styles.iconPequeno}
-            />
-            <Text style={styles.titulo}>PASSEIO</Text>
+        <View style={styles.headerGeral}>
+          <Text style={styles.tituloApp}>Perfil Pet</Text>
+        </View>
+
+        <View style={styles.corpo}>
+          {selectedPet ? (
+            <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{flexGrow: 1}}>
+              <View style={styles.fotoContainerPasseio}>
+                <Image
+                  source={getFotoSource(selectedPet ? selectedPet.fotoUrl : null)}
+                  style={styles.fotoPetFull}
+                  resizeMode="cover"
+                />
+              </View>
+
+              <View style={[styles.cardDetalhes, styles.sombraCard]}>
+                <View style={styles.linhaTituloCard}>
+                  <Text style={styles.nomePetCard}>{selectedPet ? selectedPet.nome : ""}</Text>
+                  <TouchableOpacity onPress={() => setTelaAtual("perfil")}>
+                    <Text style={styles.txtVerPerfil}>EDITAR</Text>
+                  </TouchableOpacity>
+                </View>
+
+                <View style={styles.rowChips}>
+                  <View style={styles.chipPastel}>
+                    <Text style={styles.txtChipPastel}>{selectedPet ? selectedPet.raca : ""}</Text>
+                  </View>
+                  <View style={styles.chipPastel}>
+                    <Text style={styles.txtChipPastel}>Tutor: {selectedPet ? selectedPet.criadorId : ""}</Text>
+                  </View>
+                </View>
+
+                {selectedPet &&
+                  selectedPet.coTutoresIds &&
+                  selectedPet.coTutoresIds.length > 0 && (
+                    <View style={styles.areaCotutores}>
+                      <Text style={styles.labelCotutores}>Cotutores</Text>
+                      <View style={styles.rowPills}>
+                        {selectedPet.coTutoresIds.map((c, i) => (
+                          <View key={i} style={styles.outlinePill}>
+                            <Text style={styles.txtOutlinePill}>{c}</Text>
+                          </View>
+                        ))}
+                      </View>
+                    </View>
+                  )}
+              </View>
+            </ScrollView>
+          ) : (
+            <View style={styles.vazioContainer}>
+              <Text style={styles.txtVazio}>
+                {pets.length > 0 ? "Selecione um pet abaixo." : "Nenhum pet cadastrado."}
+              </Text>
+            </View>
+          )}
+        </View>
+
+        <View style={styles.rodapePasseioContainer}>
+          <View style={styles.headerListaPets}>
+            <Text style={styles.labelSeusPets}>Seus Pets</Text>
+            <TouchableOpacity onPress={() => setTelaAtual("cadastro")}>
+              <Text style={styles.txtNovoPetLista}>+ Novo Pet</Text>
+            </TouchableOpacity>
           </View>
 
-          <View style={styles.linhaSelecao}>
-            <Text style={styles.labelPet}>PETS:</Text>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+          <View style={styles.linhaSelecaoInferior}>
+            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.scrollSelecaoInferior}>
               {pets.map((pet) => (
                 <TouchableOpacity
                   key={pet.id}
                   style={[
-                    styles.chip,
-                    styles.sombra,
-                    selectedId === pet.id && styles.chipAtivo,
+                    styles.chipInferior,
+                    styles.sombraSoft,
+                    selectedId === pet.id && styles.chipInferiorAtivo,
                   ]}
-                  onPress={() =>
-                    setSelectedId(selectedId === pet.id ? null : pet.id)
-                  }
+                  onPress={() => setSelectedId(selectedId === pet.id ? null : pet.id)}
                 >
-                  <Text
-                    style={
-                      selectedId === pet.id ? styles.txtBranco : styles.txtPreto
-                    }
-                  >
+                  <Text style={selectedId === pet.id ? styles.txtBranco : styles.txtPreto}>
                     {pet.nome}
                   </Text>
                 </TouchableOpacity>
               ))}
-              <TouchableOpacity
-                style={[styles.chip, styles.chipNovo]}
-                onPress={() => setTelaAtual("cadastro")}
-              >
-                <Text style={styles.txtPreto}>+ NOVO PET</Text>
-              </TouchableOpacity>
             </ScrollView>
-          </View>
-
-          <View style={styles.corpo}>
-            {selectedPet ? (
-              <ScrollView
-                contentContainerStyle={styles.scrollInfo}
-                showsVerticalScrollIndicator={false}
-              >
-                <View style={styles.fotoContainerPasseio}>
-                  <Image
-                    source={getFotoSource(
-                      selectedPet ? selectedPet.fotoUrl : null
-                    )}
-                    style={[
-                      styles.fotoPetGrande,
-                      styles.sombra,
-                      { borderColor: "#2C2C2C" },
-                    ]}
-                  />
-                  <TouchableOpacity onPress={() => setTelaAtual("perfil")}>
-                    <Text style={styles.txtVerPerfil}>VER/EDITAR PERFIL</Text>
-                  </TouchableOpacity>
-                </View>
-
-                <View style={styles.informacoesAbaixo}>
-                  <Text style={styles.campo}>
-                    <Text style={styles.labelBold}>NOME: </Text>
-                    {selectedPet ? selectedPet.nome : ""}
-                  </Text>
-                  <Text style={styles.campo}>
-                    <Text style={styles.labelBold}>RAÇA: </Text>
-                    {selectedPet ? selectedPet.raca : ""}
-                  </Text>
-                  <Text style={styles.campo}>
-                    <Text style={styles.labelBold}>TUTOR: </Text>
-                    {selectedPet ? selectedPet.criadorId : ""}
-                  </Text>
-                  {selectedPet &&
-                    selectedPet.coTutoresIds &&
-                    selectedPet.coTutoresIds.length > 0 && (
-                      <Text style={styles.campo}>
-                        <Text style={styles.labelBold}>COTUTORES: </Text>
-                        {selectedPet.coTutoresIds.join(", ")}
-                      </Text>
-                    )}
-                </View>
-              </ScrollView>
-            ) : (
-              <View style={styles.vazioContainer}>
-                {pets.length > 0 ? (
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#1A1A1A",
-                      marginTop: 50,
-                      fontWeight: "bold",
-                    }}
-                  >
-                    Selecione um pet acima.
-                  </Text>
-                ) : (
-                  <Text
-                    style={{
-                      fontSize: 18,
-                      color: "#1A1A1A",
-                      marginTop: 50,
-                      fontWeight: "bold",
-                    }}
-                  >
-                    Nenhum pet cadastrado.
-                  </Text>
-                )}
-              </View>
-            )}
           </View>
 
           {selectedId && (
             <TouchableOpacity
-              style={[styles.btnAcaoGeral, styles.sombra, { marginBottom: 20 }]}
+              style={[styles.btnAcaoGeral, styles.sombraCard]}
               onPress={() => Alert.alert("Passeio Iniciado!")}
             >
               <Text style={styles.txtBtnIniciar}>INICIAR O PASSEIO</Text>
             </TouchableOpacity>
           )}
-        </SafeAreaView>
+        </View>
       </View>
     </SafeAreaProvider>
   );
 }
 
 const styles = StyleSheet.create({
-  pagina: { flex: 1, backgroundColor: "#CD8D00" },
-  safeArea: { flex: 1, paddingHorizontal: 20, justifyContent: "space-between" },
-  header: { marginTop: "8%", flexDirection: "row", alignItems: "flex-end" },
-  iconPequeno: { width: 40, height: 40, borderRadius: 20, marginRight: 10 },
-  titulo: {
-    fontSize: 24,
+  pagina: { flex: 1, backgroundColor: "#F7F8FA" },
+  safeArea: { flex: 1 },
+  headerGeral: { marginTop: 50, paddingHorizontal: 20, marginBottom: 10 },
+  headerGeralCadastro: { marginTop: 50, paddingHorizontal: 20, marginBottom: 20 },
+  tituloApp: {
+    fontSize: 28,
+    fontWeight: "bold",
+    color: "#1A1A1A",
+    fontFamily: Platform.OS === "ios" ? "Arial Rounded MT Bold" : "sans-serif-medium",
+  },
+  
+  corpo: { flex: 1 },
+  fotoContainerPasseio: { width: "100%", height: 350 },
+  fotoPetFull: { width: "100%", height: "100%" },
+  
+  cardDetalhes: {
+    flex: 1,
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    marginTop: -40,
+    padding: 25,
+    paddingBottom: 40,
+  },
+  linhaTituloCard: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 15,
+  },
+  nomePetCard: {
+    fontSize: 32,
+    fontWeight: "bold",
+    color: "#1A1A1A",
+    fontFamily: Platform.OS === "ios" ? "Arial Rounded MT Bold" : "sans-serif-medium",
+  },
+  txtVerPerfil: {
+    color: "#FFB300",
+    fontSize: 14,
     fontWeight: "bold",
     textTransform: "uppercase",
-    color: "#1A1A1A",
-    fontFamily:
-      Platform.OS === "ios" ? "Arial Rounded MT Bold" : "sans-serif-medium",
   },
-  linhaSelecao: { flexDirection: "row", alignItems: "center", marginTop: 15 },
-  labelPet: {
-    fontSize: 18,
-    fontWeight: "bold",
-    marginRight: 10,
-    fontFamily:
-      Platform.OS === "ios" ? "Arial Rounded MT Bold" : "sans-serif-medium",
-  },
-  sombra: {
-    shadowColor: "#000",
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.3,
-    shadowRadius: 5,
-    elevation: 6,
-  },
-  chip: {
+  
+  rowChips: { flexDirection: "row", flexWrap: "wrap", marginBottom: 20 },
+  chipPastel: {
+    backgroundColor: "#FFF9E6",
     paddingHorizontal: 15,
     paddingVertical: 8,
+    borderRadius: 15,
+    marginRight: 10,
+    marginBottom: 10,
+  },
+  txtChipPastel: { color: "#FFB300", fontWeight: "bold", fontSize: 14 },
+  
+  areaCotutores: { marginTop: 5 },
+  labelCotutores: { fontSize: 14, color: "#666666", fontWeight: "bold", marginBottom: 10 },
+  rowPills: { flexDirection: "row", flexWrap: "wrap" },
+  outlinePill: {
+    backgroundColor: "transparent",
+    borderWidth: 1,
+    borderColor: "#FFB300",
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+    marginRight: 8,
+    marginBottom: 8,
+  },
+  txtOutlinePill: { color: "#FFB300", fontWeight: "bold", fontSize: 13 },
+  
+  vazioContainer: { flex: 1, justifyContent: "center", alignItems: "center" },
+  txtVazio: { fontSize: 18, color: "#666", fontWeight: "bold" },
+  
+  rodapePasseioContainer: {
+    backgroundColor: "#FFFFFF",
+    borderTopLeftRadius: 30,
+    borderTopRightRadius: 30,
+    padding: 20,
+    paddingBottom: 30,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: -5 },
+    shadowOpacity: 0.05,
+    shadowRadius: 10,
+    elevation: 10,
+  },
+  headerListaPets: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 15,
+  },
+  labelSeusPets: {
+    fontSize: 18,
+    fontWeight: "bold",
+    color: "#1A1A1A",
+  },
+  txtNovoPetLista: {
+    color: "#FFB300",
+    fontWeight: "bold",
+    fontSize: 14,
+  },
+  linhaSelecaoInferior: { marginBottom: 20 },
+  scrollSelecaoInferior: { paddingRight: 20 },
+  chipInferior: {
+    paddingHorizontal: 18,
+    paddingVertical: 10,
     backgroundColor: "#fff",
     borderRadius: 20,
     marginRight: 10,
     borderWidth: 1,
-    borderColor: "#ddd",
+    borderColor: "#EEE",
   },
-  chipAtivo: { backgroundColor: "#2C2C2C", borderColor: "#2C2C2C" },
-  chipNovo: {
-    borderStyle: "dashed",
-    borderColor: "#2C2C2C",
-    borderWidth: 1.5,
-    backgroundColor: "transparent",
-  },
+  chipInferiorAtivo: { backgroundColor: "#1A1A1A", borderColor: "#1A1A1A" },
   txtBranco: { color: "#fff", fontWeight: "bold" },
   txtPreto: { color: "#1A1A1A", fontWeight: "bold" },
-  corpo: { flex: 1, paddingVertical: 10 },
-  fotoContainerPasseio: { alignSelf: "flex-end", alignItems: "center" },
-  fotoPetGrande: {
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    backgroundColor: "#fff",
-    borderWidth: 2,
-    borderColor: "#2C2C2C",
+
+  sombraCard: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 10 },
+    shadowOpacity: 0.1,
+    shadowRadius: 10,
+    elevation: 5,
   },
-  txtVerPerfil: {
-    color: "#004080",
-    fontSize: 16,
-    marginTop: 10,
-    fontWeight: "bold",
+  sombraSoft: {
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.05,
+    shadowRadius: 5,
+    elevation: 2,
   },
-  informacoesAbaixo: { width: "100%", marginTop: 10 },
-  campo: { fontSize: 24, marginBottom: 10, color: "#1A1A1A" },
-  labelBold: { fontWeight: "bold", fontSize: 24 },
-  vazioContainer: { alignItems: "center" },
+
   btnAcaoGeral: {
-    backgroundColor: "#2C2C2C",
-    padding: 20,
-    borderRadius: 35,
+    backgroundColor: "#1A1A1A",
+    paddingVertical: 18,
+    borderRadius: 100,
     alignItems: "center",
+    width: "100%",
   },
-  txtBtnIniciar: { color: "#FFFFFF", fontSize: 18, fontWeight: "bold" },
-  rodape: { paddingBottom: 20 },
-  fotoContainerCadastro: { alignItems: "center", marginVertical: 20 },
-  btnAddFoto: { alignItems: "center" },
-  txtAddFoto: {
-    color: "#2C2C2C",
-    fontSize: 16,
-    fontWeight: "bold",
-    marginTop: 10,
+  txtBtnIniciar: { color: "#FFFFFF", fontSize: 16, fontWeight: "bold" },
+  btnAcaoGeralSecundario: {
+    backgroundColor: "#EAEAEA",
+    paddingVertical: 18,
+    borderRadius: 100,
+    alignItems: "center",
+    width: "100%",
+    marginTop: 15,
   },
+  txtBtnSecundario: { color: "#1A1A1A", fontSize: 16, fontWeight: "bold" },
+
+  scrollCadastro: { paddingHorizontal: 20, paddingBottom: 20 },
+  fotoContainerCadastro: { alignItems: "center", marginBottom: 30, marginTop: 10 },
+  btnAddFotoElegante: {
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  placeholderFoto: {
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+    backgroundColor: "#EAEAEA",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  fotoPetCadastro: {
+    width: 140,
+    height: 140,
+    borderRadius: 70,
+  },
+  iconCamera: { fontSize: 40 },
+  chipAdicionarFoto: {
+    backgroundColor: "#FFFFFF",
+    paddingHorizontal: 15,
+    paddingVertical: 8,
+    borderRadius: 20,
+    marginTop: -15,
+    shadowColor: "#000",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
+  },
+  txtAddFotoElegante: { color: "#1A1A1A", fontSize: 12, fontWeight: "bold" },
+  
   formArea: { width: "100%", marginBottom: 20 },
-  inputCadastro: {
-    backgroundColor: "#fff",
-    borderRadius: 15,
-    padding: 15,
+  inputCadastroSoft: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 18,
     fontSize: 16,
     marginBottom: 15,
-    borderWidth: 1,
-    borderColor: "#ccc",
-    fontStyle: "italic",
+    color: "#1A1A1A",
   },
-  btnCancelarCadastro: { alignItems: "center", marginTop: 15 },
-  txtCancelar: { color: "#8A0000", fontWeight: "bold", fontSize: 16 },
+  rodapeCadastro: { paddingHorizontal: 20, paddingBottom: 30 },
 });

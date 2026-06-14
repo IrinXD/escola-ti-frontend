@@ -2,7 +2,7 @@ import axios from "axios";
 
 const api = axios.create({
   baseURL: "https://escola-ti-backend.onrender.com",
-  timeout: 15000,
+  timeout: 60000,
 });
 
 api.interceptors.response.use(
